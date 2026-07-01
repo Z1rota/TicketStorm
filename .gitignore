@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+
+.mvn/wrapper/maven-wrapper.jar
+!**/mvnw
+!**/mvnw.cmd
+!**/.mvn/wrapper/maven-wrapper.properties
+
+.DS_Store
+
+*.log
+
+.env
+
+docker-compose.override.yml
