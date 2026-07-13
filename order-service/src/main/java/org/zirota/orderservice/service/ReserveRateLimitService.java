@@ -21,14 +21,12 @@ import java.util.UUID;
 )
 public class ReserveRateLimitService implements ReserveAdmissionControl {
     private final static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
-    private final StringRedisTemplate stringRedisTemplate;
     private final int maxAttemptsPerMinute;
     private final RedisTemplate redisTemplate;
 
-    public ReserveRateLimitService(StringRedisTemplate stringRedisTemplate,
+    public ReserveRateLimitService(
                                    @Value("${ticketstorm.reserve-rate-limit.max-attempts-per-minute:100}")
                                    int maxAttemptsPerMinute, @Qualifier("redisTemplate") RedisTemplate redisTemplate) {
-        this.stringRedisTemplate = stringRedisTemplate;
         this.maxAttemptsPerMinute = maxAttemptsPerMinute;
         this.redisTemplate = redisTemplate;
     }
@@ -37,11 +35,11 @@ public class ReserveRateLimitService implements ReserveAdmissionControl {
         String key = buildKey(eventId);
 
         Long attempts = redisTemplate.opsForValue().increment(key);
-        if (attempts != null & attempts == 1) {
+        if (attempts != null && attempts == 1) {
             redisTemplate.expire(key, Duration.ofMinutes(2));
         }
 
-        if (attempts != null && attempts >= maxAttemptsPerMinute) {
+        if (attempts != null && attempts > maxAttemptsPerMinute) {
             throw new TooManyRequestsException("Too many Reservation requests. Try again later");
         }
     }

@@ -19,6 +19,6 @@ public class OutboxPublisherJob {
     }
     @Scheduled(fixedDelayString = "${ticketstorm.outbox-publisher.fixed-delay-ms:5000}")
     public void publishOutboxEvents() {
-        outboxPublisherService.publishNewEvents();
+        outboxPublisherService.publishReadyEvents();
     }
 }
