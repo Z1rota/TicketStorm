@@ -80,6 +80,21 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_CONSUMER_GROUP_ID: ticket-worker-service
       SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest
+      SPRING_DATASOURCE_URL: jdbc:postgresql://worker-postgres:5432/ticketstorm_worker
+      SPRING_DATASOURCE_USERNAME: ticketstorm
+      SPRING_DATASOURCE_PASSWORD: ticketstorm
 
+  worker-postgres:
+    image: postgres:16
+    container_name: ticketstorm-worker-postgres
+    environment:
+      POSTGRES_DB: ticketstorm_worker
+      POSTGRES_USER: ticketstorm
+      POSTGRES_PASSWORD: ticketstorm
+    ports:
+      - "5433:5432"
+    volumes:
+      - ticketstorm-worker-postgres-data:/var/lib/postgresql/data
 volumes:
   ticketstorm-postgres-data:
+  ticketstorm-worker-postgres-data:

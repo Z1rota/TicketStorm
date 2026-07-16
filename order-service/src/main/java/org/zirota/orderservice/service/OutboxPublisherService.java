@@ -83,7 +83,7 @@ public class OutboxPublisherService {
                     ORDER_CONFIRMED_TOPIC,
                     event.getAggregateId().toString(),
                     event.getPayload()
-            ).get(5, TimeUnit.SECONDS);
+            ).get(15, TimeUnit.SECONDS);
 
             event.setStatus(OutboxEventStatus.PUBLISHED);
             event.setPublishedAt(attemptTime);
@@ -106,11 +106,15 @@ public class OutboxPublisherService {
                 event.setNextAttemptAt(attemptTime.plusSeconds(delay));
 
                 log.warn(
-                        "Failed to publish outbox event {} on attempt {}. " +
-                                "Next attempt in {} seconds",
+                        "Failed to publish outbox event {} on attempt {}: {}",
                         event.getId(),
                         attemptCount,
-                        delay,
+                        extractErrorMessage(exception)
+                );
+
+                log.debug(
+                        "Full outbox publishing exception for event {}",
+                        event.getId(),
                         exception
                 );
             } else {
